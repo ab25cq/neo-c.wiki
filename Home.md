@@ -77,4 +77,4 @@ int main(int argc, char** argv)
 }
 ```
 
-この場合funには1と
+この場合funの
