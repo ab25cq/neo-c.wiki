@@ -12,4 +12,21 @@ Cしか使えない環境でもcomelangは-Sオプションを使うとCソー�
 
 # Hello World
 
-プログラミングの第一歩といえば、これです。
+プログラミングの第一歩といえば、これです。UNIX端末でHello Worldと出力させます。（表示させる）
+
+```
+> vim hello.c
+#include <stdio.h>
+
+int main(int argc, char** argv) 
+{
+    puts("HELLO WORLD");
+
+    return 0;
+}
+> comelang a.c
+> ./a
+HELLO WORLD
+```
+
+>のあとはシェルにタイプするコマンドです。ここではvimを使っています。emacsでもいいです。vimは強力な編集機能が売りで、僕も大好きで、vimのようなvinというエディターをcomelangで作り愛用していますが、世の中の
