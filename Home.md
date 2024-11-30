@@ -136,7 +136,6 @@ HELLO WORLD
 
 comelangはコンパイルすると拡張子を除いたファイル名を持った実行形式(機械語）を返します。この場合はaです。-oオプションで指定すれば、出力ファイルを変更できます。
 comelang -o hello a.cとするとhelloという実行形式がつくられます。
-./aと実行するとHELLO WORLDが実行されると思います。
 
 ```
 > comelang -s a.c
@@ -246,7 +245,7 @@ int* b = &a;
 ```
 
 とします。bは0xFFcd FF3bc ..などと64bitのCPUなら64bitの数値が入っています。
-これがアドレスが入ったポインタです。単なるアドレスも数値であるというならば、int\*などと型名は必要ないと思うかもしれません。　
+これがアドレスが入ったポインタです。アドレスも数値であるというならば、int\*などと型名は必要ないと思うかもしれません。　
 しかし
 
 ```
@@ -333,7 +332,7 @@ free(a);
 ```
 
 と呼び出します。もし、これを呼び出さないとメモリが残ったままとなり何度もこれが行われるとメモリは枯渇します。
-サーバーのような常時起動されているプログラムではどんどんプログラムのサイズが大きくなっていき最終的にはハードウェアのメモリが全て無くなり、システムは落ちるでしょう。
+サーバーのような常時起動されているプログラムではどんどんプログラムのサイズが大きくなっていき最終的にはハードウェアのメモリが全て無くなり、サーバーはシステムによって強制終了されるでしょう。
 これをメモリリークと呼びます。これを検出するためにはvalgrindを使います。valgrindによってメモリリークがあるソースファイルの位置がわかります。またメモリリークが起こっていることもわかるでしょう。
 メモリリークのバグはC言語では深刻な問題で、ソフトウェアが大規模になれば、必ず発生するとされます。
 真偽は確かではありませんが、Windowsでもこのメモリリークのバグが存在していると言われています。
@@ -353,7 +352,7 @@ int*% a = new int;
 このように確保されたメモリが万一メモリリークした場合comelangではプログラムの実行後にメモリリークがあったことが報告されます。
 メモリリークがなければ何も表示されません。特にコンパイルオプションも必要なく検出しますがアルゴリズムもO(1)で効率的で実行が遅くなったりはしません。
 メモリリークが起こった場所を確定したい場合comelang -cgとしてプログラムをコンパイルして実行すると実行後にメモリリークが起こった変数の型とソースファイルの行番号がわかります。残念ながら、やや出力は見づらいです。
-まあ、でも、comelangの場合、インクリメンタルGCを備えるため、滅多なことではメモリリークは起こりません。このようなヒープの煩わしい処理を意識することは必要ありません。
+まあ、comelangの場合、インクリメンタルGCを備えるため、滅多なことではメモリリークは起こりません。このようなヒープの煩わしい処理を意識することは必要ありません。
 
 ```
 int*% a = new int;
@@ -401,3 +400,135 @@ int main(int argc, char** argv)
 comelangを使う大きな意義はこのコレクションライブラリとGCです。これがあるためアプリケーションの作成が非常に簡単となります。
 実際Javaが使われるようになった大きな理由の一つです。メモリにはスタック領域とヒープ領域があると説明しましたが、スタック領域は一時的に作業的な処理を行うために使うものであり、メモリの主役はヒープと言えます。マイコン向けなどCPU速度が遅くメモリが限られたプログラムはヒープは処理速度的に問題があるためグローバル変数と配列でメモリを静的に(固定長のサイズで）確保する場合が多いですが、サーバー向けのPCなどはヒープをメインに使っても問題がありません。
 そのままのC言語ではこのコレクションライブラリがないため、データ構造に応じてその都度、自分でコレクションを実装しないといけませんが、comelangの場合はライブラリが使えます。
+またgenericsという格納される型に応じてライブラリが自動的に生成されるため、処理速度も速く高速です。
+もちろんcomelangはC言語でもあるため、C言語のようにデータ構造に応じて、自分でコレクションを作ることもできます。
+
+さて、とりあえず、サンプルとしてPersonという人のデータが入ったクラスをlistというコレクションに格納してみましょう。
+
+```C
+#include <comelang.h>
+
+char* gGender[2] = { "Male", "Female" };
+
+class Person
+{
+    string name;
+    int age;
+    enum Gender { kMale, kFemale } gender;
+
+    void show() {
+        printf("name %s age %d gender %s\n", self.name, self.age, gGender[self.gender]);
+    }
+};
+
+int main(int argc, char** argv) 
+{
+     var persons = new list<Person*%>();
+
+     var ken = new Person { name:s"Ken", age:32, gender:kMale };
+     var ryu = new Person { name:s"Ryu", age:32, gender:kMale };
+
+     persons.add(ken);
+     persons.add(ryu);
+
+     foreach(it, persons) {
+         it.show();
+     }
+
+     return 0;
+}
+```
+
+こんな感じです。Personにはnameとageとgenderというフィールドがあります。それをObject initializerで初期化してkenとryuというPerson型のオブジェクトを生成しています。
+それをpersonsというlistに格納してforeachで二つともshowしています。
+
+```C
+#include <comelang.h>
+```
+
+はcomelangの基本ライブラリを使い文法をcomelangとして使うことを宣言しています。comelangの文法とは一つだけCと互換性がないところがあり、using comelang;とcomelang.hの中で宣言されているため、\#include <comelang.h>とするとcomelangの文法が使われています。これは(1,2)の解釈についてです。comelangはこれを1と2のタプルであると解釈しますがC言語ではコンマ演算子とカッコと解釈します。using comelangとされてない場合Cの解釈が起こりますが、\#include <comelang.h>とするとusing comelangとされているため、(1,2)は数値二つのタプルと解釈します。この違いのため、comelangではCのヘッダーファイルをincludeする時に以下のようにしたほうがいいです。
+
+```C
+using C 
+{
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+}
+```
+
+ほんとどの場合そのままincludeしても問題ありませんがまれにinline関数で(1,2,3)などと使われている場合があるためです。
+comelang.hの内容についてはlist, map, tuple, vectorと基本的なstringライブラリなどです。comelang.hは標準Cライブラリしか依存していないため、comelang.hだけの機能を使ってcomelangを使う場合標準Cライブラリがあれば、どの環境でも動きます。実際Raspberry pi picoでもcomelangを使うことに成功しています。
+
+```
+char* gGender[2] = { "Male", "Female" };
+
+class Person
+{
+    string name;
+    int age;
+    enum Gender { kMale, kFemale } gender;
+
+    void show() {
+        printf("name %s age %d gender %s\n", self.name, self.age, gGender[self.gender]);
+    }
+};
+```
+
+gGenderは性別が入った文字列の配列です。まあ、C言語的に書きました。
+Personはクラスで文字列型のname, 数値型のage, kMale, kFemaleのどちらかが入ったgenderというフィールドを持っています。
+showはフィールドの出力を行なっています。
+文字列型のstringはtypedef char*% string;と定義されていてヒープに確保される文字列の型です。
+
+```C
+string str = string("ABC");
+string str2 = s"ABC";
+```
+などと初期化できます。s"ABC"は式埋め込み文字列で、中に式を埋め込むことができます。Personのshowというメソッドも以下のように定義できます。
+
+```C
+class Person
+{
+    string name;
+    int age;
+    enum Gender { kMale, kFemale } gender;
+
+    void show() {
+        puts(s"name \{self.name} age \{self.age} gender \{gGender[self.gender]}");
+    }
+};
+```
+
+```
+    enum Gender { kMale, kFemale } gender;
+```
+
+enumは型宣言とフィールドの宣言同時に行なっています。C言語は型が書けるところならばstruct, enum, unionなどを定義しつつ、変数宣言もできます。
+
+```
+int main(int argc, char** argv) 
+{
+     var persons = new list<Person*%>();
+
+     var ken = new Person { name:s"Ken", age:32, gender:kMale };
+     var ryu = new Person { name:s"Ryu", age:32, gender:kMale };
+
+     persons.add(ken);
+     persons.add(ryu);
+
+     foreach(it, persons) {
+         it.show();
+     }
+
+     return 0;
+}
+```
+
+を解説します。varというのは型推論を行う変数宣言で`list<Person*%>()`というリストをヒープに確保した値が入ります。
+`list<Person*%>()`というのはPersonのヒープに確保されたポインタを格納するリストであるという宣言です。
+\%をつけているため格納されたPersonはリファレンスカウントが+1されてpersonsが所有します。
+まあ、大抵の場合はコレクションにはポインタは\%をつけておけば問題ありません。
+kenとryuはobject initializerを使い初期化したヒープに確保されたPerson型です。
+persons.add(ken)とperson.add(ryu)でkenとryuをpersonsに追加しています。
+foreachはコレクション全てに実行させたい場合使うループで、この場合itにコレクションが一つ一つ入っていきます。
+それに対してshow();を行い全てのpersonsの要素にshowを実行しています。
