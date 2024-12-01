@@ -507,7 +507,7 @@ class Person
 ```
 
 enumは型宣言とフィールドの宣言同時に行なっています。C言語は型が書けるところならばstruct, enum, unionなどを定義しつつ、変数宣言もできます。
-まあ、
+まあ、Cが簡潔に書けると言われる所以です。
 
 ```
 int main(int argc, char** argv) 
@@ -530,7 +530,8 @@ int main(int argc, char** argv)
 
 を解説します。varというのは型推論を行う変数宣言で右辺値の方に応じた変数を宣言します。list<Person*%>*% personsと宣言しても同じことです。
 \%をつけるとヒープメモリを所有することができ、インクリメントカウントの値を＋１します。インクリメントカウントが0になるとヒープは解放されます。
-personsは`list<Person*%>()`というリストをヒープに確保した値が入ります。
+personsは`list<Person*%>`というリストをヒープに確保した値が入ります。
+`list<Person*%>()`の`()`は`list<Person*%>.initialize()`の略でコンストラクタ呼び出しを行なっています。
 `list<Person*%>()`というのはPersonのヒープに確保されたポインタを格納するリストであるという宣言です。
 \%をつけているため格納されたPersonはリファレンスカウントが+1されてpersonsが所有します。
 まあ、大抵の場合はコレクションにはポインタは\%をつけておけば問題ありません。
@@ -538,3 +539,74 @@ kenとryuはobject initializerを使い初期化したヒープに確保され�
 persons.add(ken)とperson.add(ryu)でkenとryuをpersonsに追加しています。
 foreachはコレクション全てに実行させたい場合使うループで、この場合itにコレクションの要素(Personのヒープメモリ）が一つ一つ入っていきます。
 それに対してshow();を行い全てのpersonsの要素にshowを実行しています。
+
+map型の例を出しましょう。
+
+```C
+#include <comelang.h>
+
+char* gGender[2] = { "Male", "Female" };
+
+enum Gender { kMale, kFemale };
+
+class Person
+{
+    new(string name, int age, int gender=kMale) {
+       string self.name = name;
+       int self.age = age;
+       int self.gender = gender;
+    }
+
+    void show() {
+        puts(s"name \{self.name} age \{self.age} gender \{gGender[self.gender]}");
+    }
+};
+
+int main(int argc, char** argv) 
+{
+     var persons = new map<string, Person*%>();
+
+     var ken = new Person(name:s"Ken", age:32);
+     var ryu = new Person(s"Ryu", 32);
+     var chunlie = new Person(name:s"Chunlie", age:32, gender:kFemale);
+
+     persons.insert(s"Ken", ken);
+     persons.insert(s"Ryu", ryu);
+     persons.insert(s"Chunlie", chunlie;
+
+     foreach(key, persons) {
+         Person* person = persons[key];
+         person.show();
+     }
+
+     return 0;
+}
+```
+
+Personはちょっと書き方を変えてコンストラクタを用意しています。
+
+```
+class Person
+{
+    new(string name, int age, int gender=kMale) {
+       string self.name = name;
+       int self.age = age;
+       int self.gender = gender;
+    }
+
+    void show() {
+        puts(s"name \{self.name} age \{self.age} gender \{gGender[self.gender]}");
+    }
+};
+```
+
+`new(`はコンストラクタでobject initializerのようにmain内で初期化するのではなくクラスの中で初期化しています。
+newの中では型名 self.フィールド名によってフィールドを宣言することができます。int gender=kMaleは引数のデフォルト値でgenderを省略すると自動的に入れられる値です。
+
+```
+     var ken = new Person(name:s"Ken", age:32);
+     var ryu = new Person(s"Ryu", 32);
+     var chunlie = new Person(name:s"Chunlie", age:32, gender:kFemale);
+```
+
+呼び出し側では`new Person(`とすることで`new(`が呼ばれてます。genderはデフォルト値があるため省略可能です。`name:s"Ken"`はパラメータラベルで引数の名前を明示して関数を呼び出します。この機能の利点ですが、関数の呼び出し側でコードが読みやすくなることと全ての引数にデフォルト引数があった場合、好きな引数のみ指定して引数を変えることができる点です。実際iPhoneのSwiftではGUIのアプリの作成にデフォルト引数とパラメーターラベルを多用して、好きな引数だけ値を指定して、できる限りアプリが書きやすいようにしていたと思います。ライブラリでこのようなテクニックが使えます。ryuの場合は普通に引数を順番に呼び出してます。genderはMaleが自動的に代入されています。
