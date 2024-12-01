@@ -539,6 +539,8 @@ kenとryuはobject initializerを使い初期化したヒープに確保され�
 persons.add(ken)とperson.add(ryu)でkenとryuをpersonsに追加しています。
 foreachはコレクション全てに実行させたい場合使うループで、この場合itにコレクションの要素(Personのヒープメモリ）が一つ一つ入っていきます。
 それに対してshow();を行い全てのpersonsの要素にshowを実行しています。
+`persons[0]`とすればkenが`persions[1]`とすればryuが得られます。この場合`persons[99999]`とするとエラーを出してプログラムは終了します。
+`persons[999999]??`とすればnullが得られます。
 
 map型の例を出しましょう。
 
@@ -572,7 +574,7 @@ int main(int argc, char** argv)
 
      persons.insert(s"Ken", ken);
      persons.insert(s"Ryu", ryu);
-     persons.insert(s"Chunlie", chunlie;
+     persons.insert(s"Chunlie", chunlie);
 
      foreach(key, persons) {
          Person* person = persons[key];
@@ -609,4 +611,46 @@ newの中では型名 self.フィールド名によってフィールドを宣�
      var chunlie = new Person(name:s"Chunlie", age:32, gender:kFemale);
 ```
 
-呼び出し側では`new Person(`とすることで`new(`が呼ばれてます。genderはデフォルト値があるため省略可能です。`name:s"Ken"`はパラメータラベルで引数の名前を明示して関数を呼び出します。この機能の利点ですが、関数の呼び出し側でコードが読みやすくなることと全ての引数にデフォルト引数があった場合、好きな引数のみ指定して引数を変えることができる点です。実際iPhoneのSwiftではGUIのアプリの作成にデフォルト引数とパラメーターラベルを多用して、好きな引数だけ値を指定して、できる限りアプリが書きやすいようにしていたと思います。ライブラリでこのようなテクニックが使えます。ryuの場合は普通に引数を順番に呼び出してます。genderはMaleが自動的に代入されています。
+呼び出し側では`new Person(`とすることで`new(`が呼ばれてます。genderはデフォルト値があるため省略可能です。`name:s"Ken"`はパラメータラベルで引数の名前を明示して関数を呼び出します。この機能の利点ですが、関数の呼び出し側でコードが読みやすくなることと全ての引数にデフォルト引数があった場合、好きな引数のみ指定して引数を変えることができる点です。実際iPhoneのSwiftではGUIのアプリの作成にデフォルト引数とパラメーターラベルを多用して、好きな引数だけ値を指定して、できる限りアプリが書きやすいようにしていたと思います。comelangのライブラリでこのようなテクニックが使えます。ryuの場合は普通に引数を順番に呼び出してます。genderはMaleが自動的に代入されています。
+
+```
+     persons.insert(s"Ken", ken);
+     persons.insert(s"Ryu", ryu);
+     persons.insert(s"Chunlie", chunlie);
+```
+
+mapに値を追加しています。第一引数がキーです。第２引数を格納します。
+
+```
+     foreach(key, persons) {
+         Person* person = persons[key];
+         person.show();
+     }
+```
+
+全てのPersonにアクセスしています。personsのforeachは全てのキーが入っていきます。persons[key]でPersonの値が取れます。もし存在しないkeyにアクセスした場合プログラムはエラーを出します。もしエラーを出したくない場合は`persons[key]??`としてください。戻り値がnullを返します。persons[key]の戻り値が`Person*%`でない点にも注意してください。ただの参照となります。persons[s"Ken"]とすればkenがpersons[s"Ryu"]とすればryuが得られます。
+
+次はタプルです。
+
+```C
+#include <comelang.h>
+
+char* gGender[2] = { "Male", "Female" };
+
+int main(int argc, char** argv) 
+{
+     var ken = (s"Ken", 32, kMale );
+     var ryu = (s"Ryu", 32, kMale );
+
+     var clone_ryu = clone ryu;
+     clone_ryu.v1 = s"CloneRyu";
+
+     puts(s"name \{ken.v1} age \{ken.v2} gender \{gGender[ken.v3]}");
+     puts(s"name \{ryu.v1} age \{ryu.v2} gender \{gGender[ryu.v3]}");
+     puts(s"name \{clone_ryu.v1} age \{clone_ryu.v2} gender \{gGender[clone_ryu.v3]}");
+
+     return 0;
+}
+```
+
+tupleは簡易的な構造体と言えるかもしれません。違う型の要素を複数保持することができます。tupleの要素に名前がつけられる言語があるみたいですが、comelangはv1,v2...などと要素にアクセスします。もしかしたら、またその機能入れるかもしれません。tupleを使うためには`#include <comelang.h>`が必要です。C言語として処理するモードでは(1,2)などはカッコとカンマ演算子と処理されるからです。
