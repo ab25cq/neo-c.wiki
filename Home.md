@@ -637,20 +637,50 @@ mapに値を追加しています。第一引数がキーです。第２引数�
 
 char* gGender[2] = { "Male", "Female" };
 
+enum eGender { kMale, kFemale };
+
 int main(int argc, char** argv) 
 {
-     var ken = (s"Ken", 32, kMale );
-     var ryu = (s"Ryu", 32, kMale );
+     var ken = (name: s"Ken", age:32, gender:kMale );
+     var ryu = (name: s"Ryu", age:32, gender:kMale );
 
      var clone_ryu = clone ryu;
-     clone_ryu.v1 = s"CloneRyu";
+     clone_ryu.name = s"CloneRyu";
 
-     puts(s"name \{ken.v1} age \{ken.v2} gender \{gGender[ken.v3]}");
-     puts(s"name \{ryu.v1} age \{ryu.v2} gender \{gGender[ryu.v3]}");
-     puts(s"name \{clone_ryu.v1} age \{clone_ryu.v2} gender \{gGender[clone_ryu.v3]}");
+     puts(s"name \{ken.name} age \{ken.age} gender \{gGender[ken.gender]}");
+     puts(s"name \{ryu.name} age \{ryu.age} gender \{gGender[ryu.gender]}");
+     puts(s"name \{clone_ryu.name} age \{clone_ryu.age} gender \{gGender[clone_ryu.gender]}");
 
      return 0;
 }
 ```
 
-tupleは簡易的な構造体と言えるかもしれません。違う型の要素を複数保持することができます。tupleの要素に名前がつけられる言語があるみたいですが、comelangはv1,v2...などと要素にアクセスします。もしかしたら、またその機能入れるかもしれません。tupleを使うためには`#include <comelang.h>`が必要です。C言語として処理するモードでは(1,2)などはカッコとカンマ演算子と処理されるからです。
+tupleは簡易的な構造体と言えるかもしれません。違う型の要素を複数保持することができます。tupleを使うためには`#include <comelang.h>`が必要です。C言語として処理するモードでは(1,2)などはカッコとカンマ演算子と処理されるからです。この例は名前付きタプルで、`(name: value, name: value)`という文法で使っています。もし、タプルに名前をつけない場合は`(1,2,s"ABC")`などとしてください。この場合、タプルの要素には.v1, .v2, .v3などとなります。関数に名前付きタプルを渡す場合は
+
+```C
+#include <comelang.h>
+
+char* gGender[2] = { "Male", "Female" };
+enum eGender { kMale, kFemale };
+
+void show(tup(string:name, int:age, int:gender) t)
+{
+     puts(s"name \{t.name} age \{t.age} gender \{gGender[t.gender]}");
+}
+
+int main(int argc, char** argv) 
+{
+     var ken = (name: s"Ken", age:32, gender:kMale );
+     var ryu = (name: s"Ryu", age:32, gender:kMale );
+
+     var clone_ryu = clone ryu;
+     clone_ryu.name = s"CloneRyu";
+
+     show(ken);
+     show(ryu);
+     show(clone_ryu);
+
+     return 0;
+}
+```
+となります。
