@@ -684,3 +684,106 @@ int main(int argc, char** argv)
 }
 ```
 となります。
+
+次はbufferに行きましょう。bufferは追記できるメモリです。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    var buf = new buffer();
+
+    buf.append_str("ABC");
+    buf.append("DEF", strlen("DEF"));
+
+    puts(buf.to_string());
+
+    var p = buf.to_char_pointer();
+
+    while(*p) {
+        printf("%d\n", *p);
+        p++;
+    }
+
+    return 0;
+}
+```
+bufferは`new buffer()`で初期化します。`append(void* mem, size_t size)`で追記します。bufferのbufというフィールドは追記されたメモリの先頭であるためCでプリミティブにアクセスしたい場合は`.buf`として使うこともできます。
+
+```
+    var buf = new buffer();
+
+    buf.append_str("ABC");
+    buf.append("DEF", strlen("DEF"));
+```
+
+上の操作でbufはABCDEFとなっています。appendは第二引数は追記したいメモリのサイズです。
+
+```
+    puts(buf.to_string());
+```
+
+はto_string()に変換しています。ABCDEFが出力されるでしょう。
+
+```
+    var p = buf.to_char_pointer();
+
+    while(*p) {
+        printf("%d\n", *p);
+        p++;
+    }
+```
+
+は、型安全なスマートポインタでchar型でメモリにアクセスしています。
+スマートポインタは範囲外に達するとSegmentation faultを起こさず、エラーメッセージを表示します。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    var buf = new buffer();
+
+    char* mem = "a\0b\0\t\0a";
+
+    buf.append(mem, 6);
+
+    puts(buf.printable());
+
+    char* p = buf.buf;
+
+    while(p < buf.buf + buf.len) {
+        printf("%d\n", *p++);
+    }
+
+    return 0;
+}
+```
+
+bufferは上記のようにすれば\0を含むバイトコードも扱うことができます。例えばある構造体のポインタに代入すればその構造体のメモリ配列でメモリにアクセスできるでしょう。
+
+```
+#include <comelang.h>
+
+struct sData
+{
+    char a[4];
+    char b[4];
+};
+
+int main(int argc, char** argv)
+{
+    var buf = new buffer();
+
+    buf.append("\x03\x12\x07\x00", 4);
+    buf.append("\x04\x02\x04\x00", 4);
+
+    struct sData* data = (struct sData*)buf.buf;
+
+    puts(data.a.printable());
+    puts(data.b.printable());
+
+    return 0;
+}
+```
