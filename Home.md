@@ -542,6 +542,41 @@ foreachはコレクション全てに実行させたい場合使うループで�
 `persons[0]`とすればkenが`persions[1]`とすればryuが得られます。この場合`persons[99999]`とするとエラーを出してプログラムは終了します。
 `persons[999999]??`とすればnullが得られます。
 
+listには値の表現があります。それを使うとこのコードこう書けます。
+
+```C
+#include <comelang.h>
+
+char* gGender[2] = { "Male", "Female" };
+
+class Person
+{
+    string name;
+    int age;
+    enum Gender { kMale, kFemale } gender;
+
+    void show() {
+        printf("name %s age %d gender %s\n", self.name, self.age, gGender[self.gender]);
+    }
+};
+
+int main(int argc, char** argv) 
+{
+     var ken = new Person { name:s"Ken", age:32, gender:kMale };
+     var ryu = new Person { name:s"Ryu", age:32, gender:kMale };
+
+     var persons = [ key, ryu ];
+
+     foreach(it, persons) {
+         it.show();
+     }
+
+     return 0;
+}
+```
+
+`[]`がリストの表現となります。わかりやすいようにPythonと同じにしてあります。
+
 map型の例を出しましょう。
 
 ```C
@@ -629,6 +664,45 @@ mapに値を追加しています。第一引数がキーです。第２引数�
 ```
 
 全てのPersonにアクセスしています。personsのforeachは全てのキーが入っていきます。persons[key]でPersonの値が取れます。もし存在しないkeyにアクセスした場合プログラムはエラーを出します。もしエラーを出したくない場合は`persons[key]??`としてください。戻り値がnullを返します。persons[key]の戻り値が`Person*%`でない点にも注意してください。ただの参照となります。persons[s"Ken"]とすればkenがpersons[s"Ryu"]とすればryuが得られます。
+
+mapにも値の表現があります。Pythonと同じです。
+
+```C
+#include <comelang.h>
+
+char* gGender[2] = { "Male", "Female" };
+
+enum Gender { kMale, kFemale };
+
+class Person
+{
+    new(string name, int age, int gender=kMale) {
+       string self.name = name;
+       int self.age = age;
+       int self.gender = gender;
+    }
+
+    void show() {
+        puts(s"name \{self.name} age \{self.age} gender \{gGender[self.gender]}");
+    }
+};
+
+int main(int argc, char** argv) 
+{
+     var ken = new Person(name:s"Ken", age:32);
+     var ryu = new Person(s"Ryu", 32);
+     var chunlie = new Person(name:s"Chunlie", age:32, gender:kFemale);
+
+     var persons = [s"Ken": ken, s"Ryu":ryu, s"Chunlie": chunlie ];
+
+     foreach(key, persons) {
+         Person* person = persons[key];
+         person.show();
+     }
+
+     return 0;
+}
+```
 
 次はタプルです。
 
@@ -724,7 +798,7 @@ bufferは`new buffer()`で初期化します。`append(void* mem, size_t size)`�
     puts(buf.to_string());
 ```
 
-はto_string()に変換しています。ABCDEFが出力されるでしょう。
+はto_string()に変換しています。ABCDEFが出力されるでしょう。この
 
 ```
     var p = buf.to_char_pointer();
