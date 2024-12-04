@@ -1097,3 +1097,171 @@ int putc(int c, FILE* f) version 2
 と定義すればputcを改行することができます。putcは文字列1文字を指定のファイルに出力するものですがオリジナルのputcは改行することができません。
 そのように既存のライブラリやシステムコールを再定義したい場合に便利だと思います。
 あとはデバッグなどである関数が呼ばれたことを表示したりすることもできます。
+
+# Annotation
+
+``` C
+int fun(bool flag)
+{
+    if(flag) {
+        puts("TRUE");
+    }
+    else {
+        puts("FALSE");
+    }
+}
+
+int main()
+{
+    fun(false@flag);
+
+    return 0;
+}
+```
+
+アノテーションは式に対するコメントです。式の後ろに@と英字、数字、アンダーバーはコメントとして処理されます。この場合はパラメーターラベルでも同じです。
+
+``` C
+int fun(bool flag)
+{
+    if(flag) {
+        puts("TRUE");
+    }
+    else {
+        puts("FALSE");
+    }
+}
+
+int main()
+{
+    fun(flag:false);
+
+    return 0;
+}
+```
+
+とも書けます。ただ、単なる式に対しては`3.1.4@pi`などと書けるため、アノテーションの方が便利かもしれません。
+
+# multiple assign
+
+``` C
+#include <comelang.h>
+
+int, string fun()
+{
+    return (5, s"ABC");
+}
+
+int main(int argc, char** argv)
+{
+    var n, m = fun();
+
+    printf("n %d m %s\n", n, m); // 5 ABC
+
+    return 0;
+}
+```
+
+複数の値を戻り値としています。戻す側ではタプルを返し、受ける側では`var n, m`としています。タプルの各要素が受ける側で受け取れます。
+comelangはブロックの最後にセミコロンがなければ戻り値となるため
+
+``` C
+#include <comelang.h>
+
+int, string fun()
+{
+    (5, s"ABC")
+}
+
+int main(int argc, char** argv)
+{
+    var n, m = fun();
+
+    printf("n %d m %s\n", n, m); // 5 ABC
+
+    return 0;
+}
+```
+
+ともかけます。C言語は複数の戻り値を返すためにはポインタを使う必要があり、C風に書くと
+
+``` C
+#include <comelang.h>
+
+int fun(string* result)
+{
+    *result = s"ABC";
+    return 5;
+}
+
+int main(int argc, char** argv)
+{
+    string m;
+    int n = fun(&m);
+
+    printf("n %d m %s\n", n, m); // 5 ABC
+
+    return 0;
+}
+```
+
+となります。実はこの複数の戻り値を返せないというのはC言語の最大の弱点で、Cで書かれた標準Cライブラリやシステムコールなどは多くはint型を返しますが
+二つの値を返しているようなもので`<0`ならエラーを`>0`なら得たい値を返します。本来なら二つの値を返すべきです。そのためシステムコールなどは`<0`が返ってないか
+チェックする必要があります。comelangではパターンマッチングを使って簡潔に書けるようにしています。
+
+```C
+#include <comelang.h>
+#include <unistd.h>
+#include <fcntl.h>
+
+int main(int argc, char** argv)
+{
+    int fd = open("XXX"@file_name, O_WRONLY|O_CREAT@open_flag, 0644@permission).less {
+        perror("open");
+        exit(2);
+        -1
+    }
+    write(fd, "ABC\n", 4@size).less {
+        perror("write");
+        exit(2);
+    }
+
+    close(fd).less {
+        perror("close");
+        exit(2);
+    }
+
+    return 0;
+}
+```
+
+`less`の後のブロックがエラーがあった場合です。`int fd =`が左辺値にくる場合はブロックの戻り値が必要なため-1を返しています。
+このプログラムを実行するとXXXにABC\nが書かれて、コマンドラインで`cat XXX`とするとABCが表示されるはずです。
+
+Cで書くと
+
+```C
+#include <unistd.h>
+#include <fcntl.h>
+
+int main(int argc, char** argv)
+{
+    int fd = open("XXX", O_WRONLY|O_CREAT, 0644);
+    if(fd < 0)  {
+        perror("open");
+        exit(2);
+    }
+    if(write(fd, "ABC\n", 4) < 0) {
+        perror("write");
+        exit(2);
+    }
+
+    (void)close(fd);
+
+    return 0;
+}
+```
+
+となります。毎回if文でチェックしないといけないため、ちょっと面倒です。closeの場合はほとんどエラーを返さないため`(void)close(fd);`として戻り値をチェックしないことを明示しています。comelangでもcloseはそのようにしてもいいかもしれません。
+
+Goなどでもエラーがある場合は複数の値を返しています。他の言語では例外を出すと思います。最近の言語ではこのCのわかりにくいエラー処理をカバーする機能をどのように入れるかが大事になっています。
