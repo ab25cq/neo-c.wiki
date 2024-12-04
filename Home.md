@@ -709,7 +709,7 @@ int main(int argc, char** argv)
     return 0;
 }
 ```
-bufferは`new buffer()`で初期化します。`append(void* mem, size_t size)`で追記します。bufferのbufというフィールドは追記されたメモリの先頭であるためCでプリミティブにアクセスしたい場合は`.buf`としてアクセスしてください。
+bufferは`new buffer()`で初期化します。`append(void* mem, size_t size)`で追記します。bufferのbufというフィールドは追記されたメモリの先頭であるためCでプリミティブにアクセスしたい場合は`.head_pointer()`としてアクセスしてください。
 
 ```
     var buf = new buffer();
@@ -751,9 +751,9 @@ int main(int argc, char** argv)
 
     puts(buf.printable());
 
-    char* p = buf.buf;
+    char* p = buf.head_pointer();
 
-    while(p < buf.buf + buf.len) {
+    while(p < buf.head_pointer() + buf.length()) {
         printf("%d\n", *p++);
     }
 
@@ -779,7 +779,7 @@ int main(int argc, char** argv)
     buf.append("\x03\x12\x07\x00", 4);
     buf.append("\x04\x02\x04\x00", 4);
 
-    struct sData* data = (struct sData*)buf.buf;
+    struct sData* data = (struct sData*)buf.head_pointer();
 
     puts(data.a.printable());
     puts(data.b.printable());
@@ -801,7 +801,7 @@ struct sData
 
 int main(int argc, char** argv)
 {
-    struct sData* data = (struct sData*)b"\x03\x12\x07\x00\x04\x02\x04\x00".buf;
+    struct sData* data = (struct sData*)b"\x03\x12\x07\x00\x04\x02\x04\x00".head_pointer();
 
     puts(data.a.printable());
     puts(data.b.printable());
