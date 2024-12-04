@@ -924,4 +924,124 @@ stringはもうすでにこの文章に出てきていますが。`s""`が値の
 
 としても同じです。文字列処理のライブラリとしてcomelang-str.hもありますが、こちらは標準CライブラリだけでなくpcreというUNIXのライブラリに依存しているためUNIX出ないと動きません。comelang-str.hは大体Rubyと同じように動くため、ここでは解説を省かせてもらいます。詳しくはソースを見てください。ここではcomelang.hに定義された、基本的な文字列処理のライブラリを解説させていただきます。これは標準Cしか依存していないため、マイコンなどでも動きます。
 
-substringは文字列の一部分を取るメソッドで戻り値はヒープに確保された文字列です。headが範囲の開始のインデックスでtailが範囲の終わりのインデックスです。headもtailも0から始まります。1文字目は0です。
+substringは文字列の一部分を取るメソッドで戻り値はヒープに確保された文字列です。headが範囲の開始のインデックスでtailが範囲の終わりのインデックスです。headもtailも0から始まります。1文字目は0です。0以下の値は後方から数えた文字となります。-1が末尾です。-2が末尾から1文字目の文字列です。substringは`[head..tail]`と演算子を使うこともできます。
+
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    puts("ABCDE".substring(0,3));      // ABC
+    puts("ABCDE".substring(3,-1));     // DE
+
+    puts("ABCDE".[0..3]);      // ABC
+    puts("ABCDE".[3..-1]);     // DE
+
+    return 0;
+}
+```
+
+これはどうでしょうか？
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    puts("ABCDE"[-1..-1]);
+
+    return 0;
+}
+```
+
+これはEが表示されます。
+
+文字列の長さを知りたい場合は`.length()`を使います。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    printf("%d\n", "ABC".length());  // 3
+
+    return 0;
+}
+```
+
+あと`reverse`は逆順を得ます。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    puts("ABC".reverse());   // CBA
+
+    return 0;
+}
+```
+
+フォーマット文字列を返す関数は`xsprintf`です。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    int a = 1:
+    int b = 2;
+
+    puts(xsprintf("%02d", a + b));
+
+    return 0;
+}
+```
+
+フォーマット文字列なので、%02dとすれば03が表示されると思います。C言語のフォーマット文字列をAIにでも聞いてください。
+
+deleteは文字列を範囲で消します。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    int a = 1:
+    int b = 2;
+
+    puts("ABCDEFG".delete(head:1, tail:2)); // ACDEFG
+
+    return 0;
+}
+```
+
+tailは含みません。<0以下の処理もsubstringと同じです。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    puts("a,b,c".split_char(',').to_string());  // [a,b,c]
+
+    return 0;
+}
+```
+
+split_charは文字列を文字を区切り文字として分割します。戻り値は`list<string>`で`to_string()`で表示できるようにしてます。
+
+あとprintableというコントロール文字を画面にできる表示にして表示するメソッドもありますが、こちらは文字列なので\0が終端として扱われるため使い物になりません。
+コントロール文字や\0を含むメモリの内容を表示したい場合はbufferのpritableを使ってください。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    b"\0\03\04\xff".printable().puts();  // ^@^C^D?
+
+    return 0;
+}
+```
