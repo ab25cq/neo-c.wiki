@@ -655,7 +655,7 @@ int main(int argc, char** argv)
 }
 ```
 
-tupleは簡易的な構造体と言えるかもしれません。違う型の要素を複数保持することができます。tupleを使うためには`#include <comelang.h>`が必要です。C言語として処理するモードでは(1,2)などはカッコとカンマ演算子と処理されるからです。この例は名前付きタプルで、`(name: value, name: value)`という文法で使っています。もし、タプルに名前をつけない場合は`(1,2,s"ABC")`などとしてください。この場合、タプルの要素には.v1, .v2, .v3などとなります。関数に名前付きタプルを渡す場合は
+tupleは簡易的な構造体と言えるかもしれません。違う型の要素を複数保持することができます。tupleを使うためには`#include <comelang.h>`が必要です。C言語として処理するモードでは(1,2)などはカッコとカンマ演算子と処理されるからです。この例は名前付きタプルで、`(name: value, name: value)`という文法で使っています。もし、タプルに名前をつけない場合は`(1,2,s"ABC")`などとしてください。この場合、タプルの要素には.v1, .v2, .v3などとアクセスしてください。関数に名前付きタプルを渡す場合は
 
 ```C
 #include <comelang.h>
@@ -709,7 +709,7 @@ int main(int argc, char** argv)
     return 0;
 }
 ```
-bufferは`new buffer()`で初期化します。`append(void* mem, size_t size)`で追記します。bufferのbufというフィールドは追記されたメモリの先頭であるためCでプリミティブにアクセスしたい場合は`.buf`として使うこともできます。
+bufferは`new buffer()`で初期化します。`append(void* mem, size_t size)`で追記します。bufferのbufというフィールドは追記されたメモリの先頭であるためCでプリミティブにアクセスしたい場合は`.buf`としてアクセスしてください。
 
 ```
     var buf = new buffer();
@@ -745,7 +745,7 @@ int main(int argc, char** argv)
 {
     var buf = new buffer();
 
-    char* mem = "a\0b\0\t\0a";
+    char* mem = "a\x0b\x03\t\x04a";
 
     buf.append(mem, 6);
 
@@ -787,3 +787,47 @@ int main(int argc, char** argv)
     return 0;
 }
 ```
+
+bufferはb""として値を表現することもできます。
+
+```
+#include <comelang.h>
+
+struct sData
+{
+    char a[4];
+    char b[4];
+};
+
+int main(int argc, char** argv)
+{
+    struct sData* data = (struct sData*)b"\x03\x12\x07\x00\x04\x02\x04\x00".buf;
+
+    puts(data.a.printable());
+    puts(data.b.printable());
+
+    return 0;
+}
+```
+
+まあ、C風に書くなら
+```
+#include <comelang.h>
+
+struct sData
+{
+    char a[4];
+    char b[4];
+};
+
+int main(int argc, char** argv)
+{
+    struct sData* data = (struct sData*)"\x03\x12\x07\x00\x04\x02\x04\x00";
+
+    puts(data.a.printable());
+    puts(data.b.printable());
+
+    return 0;
+}
+```
+でしょう。ただ、bufferの場合はデータを追加できる点が違います。
