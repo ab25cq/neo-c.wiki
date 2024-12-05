@@ -1274,7 +1274,7 @@ iPhoneのアプリなどは仕様の変更があるため、覚えるよりそ�
 
 # Protocol, interface
 
-``` C
+```C
 #include <comelang.h>
 
 interface IBase
@@ -1335,6 +1335,99 @@ IBaseにはnew sChildA() implements IBase, new sChildB() implements IBaseとし�
 
 でsChildA, sChildB両方にshowで表示されます。
 comelangには継承がありますが、動的にはメソッドは呼び出せません。動的なメソッド呼び出しのためには、このインターフェースを使ってください。
+ちょっと話はそれますが、オブジェクト指向プログラミング自体僕は懐疑的で、あまりクラスの設計にこらない方がいいと思います。
+継承も大して便利ではありませんし、private, publicなどの修飾子はなくていいと思います。
+僕がオブジェクト指向プログラミングで便利だと思ったのが、このインターフェースでした。
+いちいちデータに応じてフラグを作ってswitch文などで場合わけしなくていいためです。
+例えばこのコードをCで書くとすれば
+
+```C
+#include <stdio.h>
+#include <string.h>
+
+struct sChildBase
+{
+     int kind;
+};
+
+enum eChildKind { kChildKindA, kChildKindB };
+
+struct sChildA
+{
+     int kind;
+     int x;
+     int y;
+     int z;
+     char str[128];
+};
+
+struct sChildA* sChildA_initialize(struct sChildA* self)
+{
+   self.kind = kChildKindA;
+   self.x = 1;
+   self.y = 2;
+   self.z = 3;
+
+   strncpy(self.str, "ABC", 128);
+
+   return self;
+}
+    
+void sChildA_show(struct sChildA* self) {
+     printf("x %d y %d z %d str %s\n", self.x, self->y, self->z, self->str);
+}
+
+struct sChildB
+{
+     int kind;
+     int X;
+     int Y;
+     int Z;
+};
+
+struct sChildB* sChildB_initialize(struct sChildB* self)
+{
+   self.kind = kChildKindB;
+   self.X = 111;
+   self.Y = 222;
+   self.Z = 333;
+
+   return self;
+}
+    
+void sChildB_show(struct sChildB* self) {
+     printf("X %d Y %d Z %d\n", self->X, self->Y, self->Z);
+}
+
+int main(int argc, char** argv)
+{
+    struct sChildBase** li = (struct sChildBase**)calloc(1, sizeof(sChildBase*)*2);
+
+    li[0] = sChildA_initialize((struct sChilA*)calloc(1, sizoef(struct sChildA)));
+    li[1] = sChildB_initialize((struct sChilA*)calloc(1, sizoef(struct sChildB)));
+
+    int i;
+    for(i=0; i<2; i++) {
+        switch(li[i]->kind) {
+            case kChildKindA:
+                 sChildA_show((struct sChildA*)li[i]);
+                 break;
+
+            case kChildKindB:
+                 sChildB_show((struct sChildB*)li[i]);
+                 break;
+        }
+    }
+
+    free(li[0]);
+    free(li[1]);
+    free(li);
+
+    return 0;
+}
+```
+となると思いますが、このkChildKindAと
+
 
 # Emmbeded expression string
 
