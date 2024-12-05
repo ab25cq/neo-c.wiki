@@ -1806,6 +1806,8 @@ int main(int argc, char** argv)
 }
 ```
 
+式がValueに入ります。strcmpの場合戻り値は`Value == 0`, `Value > 0`, `Value < 0`なので、その場合分けを行ってます。左辺値に`string x = `とあるので、ブロックは戻りが必要になります。ブロックの最後にセミコロンを書いていないため、ブロックの戻り値となっています。パターンマッチング全てにマッチしない場合はelseが実行されます。
+
 ```C
 #include <comelang.h>
 
@@ -1881,7 +1883,8 @@ int main(int argc, char** argv)
     return 0;
 }
 ```
-if omitting else block or statment, the value of expression is result value.
+
+もしelseブロックを省くと、戻り値はfun(1)の戻り値となります。elifにマッチした場合だけ、この場合だと`s"null"`が代入されます。
 
 ```C
 #include <comelang.h>
@@ -1913,7 +1916,7 @@ int main(int argc, char** argv)
 
 パターンマッチングは左辺値があると(int a = など）があるとブロックの最後の値が戻り値になります。セミコロンは書いてはいけません。
 
-Pattern matchin can use wildcard.
+wildcard
 
 ```C
     [1,2,3].case {
@@ -2001,7 +2004,7 @@ FILE* f = fopen("AAA", "r").elif {
 }
 fprintf(f, "UHO!");
 fclose(f);
-
+```
 
 # Thread, Channel
 
