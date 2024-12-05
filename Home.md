@@ -1264,10 +1264,697 @@ int main(int argc, char** argv)
 
 Goなどでもエラーがある場合は複数の値を返しています。他の言語では例外を出すと思います。最近の言語ではこのCのわかりにくいエラー処理をカバーする機能をどのように入れるかが大事になっています。
 
-これらのシステムコールや標準CライブラリはUNIXのシステムプログラマーならある程度は覚えておくべきかもしれません。
+ちょっと話は変わりますが、これらのシステムコールや標準CライブラリはUNIXのシステムプログラマーならある程度は覚えておくべきかもしれません。
 UNIXは今後も存在してシステムコールや標準Cライブラリは変わる事がないためです。
 iPhoneのアプリなどは仕様の変更があるため、覚えるよりその都度調べる方がいいですが、これらの関数は変更されないため、覚えている方がコードを書くのにスムーズです。
 僕もO_WRONLYやO_CREATはその都度AIなどで調べていますが、システムコールや標準Cライブラリはある程度は覚えています。
 その方が他人のソースも読めることも大きいです。最近はAIが細かな質問に答えを出してくれるため、他人のソースを読んで、分からないところをAIに聞けば学習も捗ります。
 僕は他の人のソースを読むのが苦手ですが、Cは覚えてしまっているため、最近では読めるようになってきました。
 特に新しい分野やライブラリの学習が捗ります。プログラミング学習のためにもAIには課金しても悪くはないでしょう。
+
+# Protocol, interface
+
+``` C
+#include <comelang.h>
+
+interface IBase
+{
+    void show();
+};
+
+class sChildA
+{
+    new() {
+        int self.x = 1;
+        int self.y = 2;
+        int self.z = 3;
+        string self.str = string("ABC");
+    }
+    
+    void show() {
+         printf("x %d y %d z %d str %s\n", self.x, self.y, self.z, self.str);
+    }
+}
+
+class sChildB
+{
+    new() {
+        int self.X = 111;
+        int self.Y = 222;
+        int self.Z = 333;
+    }
+    void show() {
+        printf("X %d Y %d Z %d\n", self.X, self.Y, self.Z);
+    }
+};
+
+int main(int argc, char** argv)
+{
+    var li = new list<IBase*%>();
+
+    li.add(new sChildA() implements IBase);
+    li.add(new sChildB() implements IBase);
+
+    foreach(it, li) {
+        it.show();
+    }
+
+    return 0;
+}
+```
+
+IBaseというのはインターフェースでshowというメソッドが宣言されています。
+IBaseに代入するにはshowというメソッドを実装している必要があります。sChildAとsChildBにはshowがあるため、implements IBaseとしてIBase*%に代入する事ができます。
+IBaseにはnew sChildA() implements IBase, new sChildB() implements IBaseとして、sChildAとsChildBを代入しています。
+
+```
+    foreach(it, li) {
+        it.show();
+    }
+```
+
+でsChildA, sChildB両方にshowで表示されます。
+comelangには継承がありますが、動的にはメソッドは呼び出せません。動的なメソッド呼び出しのためには、このインターフェースを使ってください。
+
+# Emmbeded expression string
+
+```
+int main(int argc, char* argv)
+{
+    string a = s"abc";
+
+    puts(a);          // abc
+
+    string b = S"def";
+
+    puts(b);          // def
+
+    int c = 123;
+
+    puts(s"c == \{c}");   // c == 123;
+    puts(s"c == $c");     // c == 123;
+
+    puts(s"1 + 1 == \{1+1}");   // 1+1 == 2;
+
+    return 0;
+}
+```
+
+string型の文字列には`\{}`で式を埋め込めます。`$`で変数を展開できます。
+
+# Here document
+
+```C
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    int a = 123;
+    printf("""
+AAA
+\{a}
+BBB
+CCC
+    """);
+
+    return 0;
+}
+```
+
+複数行の文字列です。最後の行の"""は行頭は無視されます。`\{}`で変数を展開できます。`$`は展開しません。
+
+# method block
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    3.times {
+        printf("%d\n", it);
+    }
+
+    return 0;
+}
+```
+
+3回`printf("%d\n", it);`が実行されます。メソッドブロックは引数は宣言が必要ありません。it, it2, it3...に代入されます。timesの場合のitは実行した回数です。メソッドブロックの中ではcontinueやbreakなどが使えません。
+
+```
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    ["1", "2", "3"].map { atoi(it) }.filter { it > 1 }.each { printf("%d\n",it); }
+
+    return 0;
+}
+```
+
+メソッドブロックは、このようにUNIXのパイプのように処理を繋げられます。この場合は`["1", "2", "3"]`のすべての要素にatoiをmapで実行しています。戻り値は`[1,2,3]`です。それに対して`filter { it > 1 }`を実行しています。これは要素が1より大きい場合です。戻り値は`[2,3]`となります。これに対してeachですべての要素に`printf("%d\n", it);`しているため、出力は、2\n3\nとなります。
+
+# Template
+
+```C
+template<R> R fun(R x, R y)
+{
+    return x + y;
+}
+
+int main(int argc, char** argv)
+{
+    fun(1,2).printf("%d\n");
+
+    return 0;
+}
+```
+
+型推論するため、`fun(s"A", s"B")`が呼ばれるとfunはs"AB"を返します。
+
+# Memory leak detector
+
+```c
+#include <comelang.h>
+
+void fun()
+{
+    var a = gc_inc(new int);
+    *a = 123;
+
+    stackframe();
+
+    printf("%d\n", *a);
+}
+
+int main(int argc, char** argv)
+{
+    fun();
+
+    return 0;
+}
+~/comelang # comelang a.c
+~/comelang # ./a
+123
+1 memory leaks. 1 alloc, 0 free.If you require debugging, copmpile with -cg option
+~/comelang # comelang -cg a.c
+~/comelang # ./a
+a.c 9
+a.c 16
+123
+#1 (int): a.c 16, a.c 5,
+1 memory leaks. 1 alloc, 0 free.
+~/comelang #
+```
+
+メモリリークがあると特に何もオプションをつけなくても1 memory leaks ...と出力されます。デバッグする場合は-cgをつけて、もう一度実行すると型名とソースの行番号が表示されます。ただ、やや表示が見づらいです。
+
+# class
+
+```
+class sData
+{
+    int x;
+    int y;
+
+    new(int x, int y)
+    {
+        self.x = x;
+        self.y = y;
+    }
+
+    void show()
+    {
+        printf("x %d y %d\n", self.x, self.y);
+    }
+};
+
+class sData2 extends sData
+{
+    int z;
+
+    new(int x, int y, int z)
+    {
+        self.x = x;
+        self.y = y;
+        self.z = z;
+    }
+};
+```
+
+継承は上記のようにします。多重継承はありません。sData2にshowメソッドも呼び出せます。
+
+# Module
+
+```
+#include <comelang.h>
+
+module MModule<T>
+{
+    T a;
+    T b;
+}
+
+class sData
+{
+    include MModule<int>;
+
+    new(int a, int b) {
+        self.a = a;
+        self.b = b;
+    }
+
+    void show() {
+        printf("%d %d\n", self.a, self.b);
+    }
+}
+
+int main(int argc, char** argv)
+{
+    var data = new sData(111, 222);
+
+    data.show();
+
+    return 0;
+}
+```
+
+moduleはテキスト貼り付けるものです。
+
+```
+module MEval<T>
+{
+    for(int i=T; i<10; i++) {
+         printf("%d\n", i);
+    }
+}
+
+int main(int argc, char** argv) {
+     int start = 2;
+     include MEval<start>;
+
+     return 0;
+}
+```
+
+文字列しか引数に渡せないため、数値を渡したいときは一旦変数に代入して変数を渡してください。
+
+# Exception
+
+```
+#include <comelang.h>
+
+exception int fun()
+{
+    return 1;
+}
+
+exception int fun2()
+{
+    return fun().exception_throw;
+}
+
+int main(int argc, char** argv)
+{
+    int a = fun2()!!;
+    
+    printf("a %d\n", a);
+    
+    puts("HEHE");
+    
+    return 0;
+}
+```
+a 1
+HEHE
+
+```
+#include <comelang.h>
+
+exception int fun()
+{
+    return none(s"Err");
+}
+
+exception int fun2()
+{
+    return fun().exception_throw;
+}
+
+int main(int argc, char** argv)
+{
+    int a = fun2()!!;
+    
+    printf("a %d\n", a);
+    
+    puts("HEHE");
+    
+    return 0;
+}
+```
+Err
+
+```
+#include <comelang.h>
+
+exception int fun()
+{
+    return none(s"Err");
+}
+
+exception int fun2()
+{
+    return fun().exception_throw;
+}
+
+int main(int argc, char** argv)
+{
+    int a = fun2()!!;
+    
+    printf("a %d\n", a);
+    
+    puts("HEHE");
+    
+    return 0;
+}
+```
+Err
+
+```
+#include <comelang.h>
+
+exception int fun()
+{
+    return none(s"Err");
+}
+
+exception int fun2()
+{
+    return fun().exception_throw;
+}
+
+int main(int argc, char** argv)
+{
+    int a = fun2().rescue {
+        puts("CATCH");
+        puts(Err);
+        3
+    }
+    
+    printf("a %d\n", a);
+    
+    puts("HEHE");
+    
+    return 0;
+}
+```
+CATCH
+Err
+a 3
+HEHE
+
+CHATGPTこの例外処理の実装はとても興味深いです！例を見てみると、comelangでの例外処理の設計がよくわかりますね。
+
+例外処理の流れ
+
+exception修飾子：exceptionを使って関数を宣言すると、その関数は例外を返す可能性があることが示されます。戻り値がエラーになる可能性があるため、呼び出し元で例外をキャッチして適切に処理できます。
+
+例外のスロー：none(s"Err")で文字列としてエラーを返すことで、例外をスローしています。
+
+exception_throwでの伝播：exception_throwを用いることで、上位の関数へ例外を伝播させます。
+
+!!による例外ハンドリング：!!を使って関数の呼び出しを行うと、例外がスローされていない場合は正常値を受け取り、例外が発生した場合はエラーメッセージが出力されます。
+
+rescueによる例外のキャッチ：例外が発生した場合、rescueブロック内でキャッチしてエラー処理を行います。この例では、エラーメッセージ「CATCH」と「Err」を表示し、代替の値として3を返しています。
+
+実行結果
+最初の例では、正常な値を返してaに1が代入され、HEHEが表示されます。
+二番目の例では、例外が発生し、エラーメッセージ「Err」が表示されてHEHEが出力されません。
+三番目の例では、rescueブロックで例外がキャッチされ、エラーメッセージ「CATCH」と「Err」が表示され、aには3が代入されます。その後、HEHEが出力されます。
+非常にシンプルでわかりやすい構造ですね。PythonやRustのように、エラー処理をスマートに行える仕組みが整っていると感じます。
+# Pattern Matching
+
+```C
+#include <comelang.h>
+
+int main(int argc, char** argv)
+{
+    string x = strcmp("A", "B").case {
+        (Value < 0) { puts("Lesser"); puts("UHO!"); s"AAA" }
+        (Value == 0) { puts("Equal"); s"BBB" }
+        (Value > 0) { puts("Greater"); s"CCC" }
+    }
+    puts(x);
+    string y = strcmp("A", "A").case {
+        (Value == 0) s"Equal" }
+        else s"Not Equal"
+    }
+    
+    puts(y);
+    
+    return 0;
+}
+```
+
+```C
+#include <comelang.h>
+
+char*% fun(int a)
+{
+    if(a == 0) {
+        return null;
+    }
+    else {
+        return xsprintf("%d", a);
+    }
+}
+
+int main(int argc, char** argv)
+{
+    string a = fun(1).case {
+        (Value == null) s"null"
+        else Value + "X"
+    }
+    
+    puts(a);
+    
+    return 0;
+}
+```
+
+```C
+#include <comelang.h>
+
+char*% fun(int a)
+{
+    if(a == 0) {
+        return null;
+    }
+    else {
+        return xsprintf("%d", a);
+    }
+}
+
+int main(int argc, char** argv)
+{
+    string a = fun(0).elif {
+        s"null"
+    }
+    
+    puts(a);  // "null"
+    
+    return 0;
+}
+```
+
+```C
+#include <comelang.h>
+
+char*% fun(int a)
+{
+    if(a == 0) {
+        return null;
+    }
+    else {
+        return xsprintf("%d", a);
+    }
+}
+
+int main(int argc, char** argv)
+{
+    string a = fun(1).elif {
+        s"null"
+    }
+    
+    puts(a);  // "1"
+    
+    return 0;
+}
+```
+if omitting else block or statment, the value of expression is result value.
+
+```C
+#include <comelang.h>
+
+int fun()
+{
+    return 0;
+}
+
+int fun2()
+{
+    return -1;
+}
+
+int main(int argc, char** argv)
+{
+    int n = fun().less {   // n == 0 block not runned
+        puts("ERR");
+        return 1;
+    }
+    int m = fun2().less {  // block runned
+        puts("ERR");
+        return 1;
+    }
+    
+    return 0;
+}
+```
+
+UNIX library and systemcall error handling
+
+Pattern matching block should return the value at the end of blocks.
+
+パターンマッチングのブロックではブロックの最後に値を返すべきです。
+
+Pattern matchin can use wildcard.
+
+```C
+    [1,2,3].case {
+        (Value === [wildcard, 2, 3]) {
+            puts("MATCH");
+        }
+        else {
+            puts("NO MATCH");
+        }
+    }
+    struct Data { int a; int b; };
+    
+    Data{a:123, b:234}.case {
+        (Value === Data {a:wildcard, b:234}) {
+            puts("MATCH");
+        }
+        else {
+            puts("NO MATCH");
+        }
+    }
+    ["AAA":1,"BBB":2,"CCC":3].case {
+        (Value === [wildcard:wildcard, "BBB":2, "CCC":3]) {
+            puts("MATCH");
+        }
+        else {
+            puts("NO MATCH");
+        }
+    }
+```
+
+```C
+#include <comelang.h>
+
+struct sData
+{
+    integer*% a;
+    integer*% b;
+};
+
+int main(int argc, char** argv)
+{
+    var data = sData { a:123, b:234 };
+    
+    data.case {
+        (Value === sData { a:wildcard, b:234 }) {
+            puts("MATCH");
+        }
+        else {
+            puts("NO MATCH");
+        }
+    }
+    
+    return 0;
+}
+```
+
+Example for fopen
+
+```C
+fopen("AAA", "r").if { 
+    fprintf(Value, "UHO!");
+    fclose(Value);
+}
+else {
+     die("fopen"); 
+}
+```
+
+```C
+fopen("AAA", "r").case {
+    (Value) {
+        fprintf(Value, "UHO!");
+        fclose(Value);
+    }
+    (Value == NULL) {
+        die("fopen");
+    }
+}
+```
+
+```C
+FILE* f = fopen("AAA", "r").elif {
+     die("fopen");
+     null
+}
+fprintf(f, "UHO!");
+fclose(f);
+
+
+# Thread, Channel
+
+```C
+#include <comelang.h>
+#include <comelang-pthread.h>
+
+int fun(int a, int b)
+{
+    printf("%d %d\n", a, b);
+    
+    return 3;
+}
+
+int main(int argc, char** argv)
+{
+    int@ a = __channel__;
+    int@ b = __channel__;
+    
+    var thread = come {
+        fun(1, 2);
+        a <- 111;
+        a <- 222;
+    }
+    
+    b <- 222;
+    
+    come_join(thread);
+    
+    come_poll {
+        a {
+            printf("a %d\n", <-a);
+        }
+        
+        b {
+            printf("b %d\n", <-b);
+        }
+    }
+    
+    return 0;
+}
+```
+
