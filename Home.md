@@ -1401,7 +1401,7 @@ void sChildB_show(struct sChildB* self) {
 
 int main(int argc, char** argv)
 {
-    struct sChildBase** li = (struct sChildBase**)calloc(1, sizeof(sChildBase*)*2);
+    struct sChildBase* li[2];
 
     li[0] = sChildA_initialize((struct sChilA*)calloc(1, sizoef(struct sChildA)));
     li[1] = sChildB_initialize((struct sChilA*)calloc(1, sizoef(struct sChildB)));
@@ -1421,13 +1421,11 @@ int main(int argc, char** argv)
 
     free(li[0]);
     free(li[1]);
-    free(li);
 
     return 0;
 }
 ```
-となると思いますが、このkChildKindAと
-
+となると思いますが、このkChildKindAとkChildKindBのフラグとswitchの分岐がインターフェースで必要ないためです。
 
 # Emmbeded expression string
 
