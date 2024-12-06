@@ -1333,17 +1333,19 @@ IBaseにはnew sChildA() implements IBase, new sChildB() implements IBaseとし�
     }
 ```
 
-でsChildA, sChildB両方にshowで表示されます。
+でsChildA, sChildB両方にshowで表示されます。内部的にはインターフェースは単なる関数ポインタの構造体です。implements IBaseというのはIBaseのshowという関数ポインタのフィールドにそのクラスのshowというメソッドが入るだけです。
+
 comelangには継承がありますが、動的にはメソッドは呼び出せません。動的なメソッド呼び出しのためには、このインターフェースを使ってください。
-ちょっと話はそれますが、オブジェクト指向プログラミング自体僕は懐疑的で、あまりクラスの設計にこらない方がいいと思います。
+ちょっと話はそれますが、オブジェクト指向プログラミング自体僕は懐疑的で、あまりクラスの設計に時間をかけない方がいいと思います。
 継承も大して便利ではありませんし、private, publicなどの修飾子はなくていいと思います。
-僕がオブジェクト指向プログラミングで便利だと思ったのが、このインターフェースでした。
+僕が一番オブジェクト指向プログラミングで便利だと思ったのが、このインターフェースでした。
 いちいちデータに応じてフラグを作ってswitch文などで場合わけしなくていいためです。
 例えばこのコードをCで書くとすれば
 
 ```C
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 struct sChildBase
 {
@@ -1373,7 +1375,8 @@ struct sChildA* sChildA_initialize(struct sChildA* self)
    return self;
 }
     
-void sChildA_show(struct sChildA* self) {
+void sChildA_show(struct sChildA* self) 
+{
      printf("x %d y %d z %d str %s\n", self.x, self->y, self->z, self->str);
 }
 
@@ -1395,7 +1398,8 @@ struct sChildB* sChildB_initialize(struct sChildB* self)
    return self;
 }
     
-void sChildB_show(struct sChildB* self) {
+void sChildB_show(struct sChildB* self) 
+{
      printf("X %d Y %d Z %d\n", self->X, self->Y, self->Z);
 }
 
@@ -1403,8 +1407,8 @@ int main(int argc, char** argv)
 {
     struct sChildBase* li[2];
 
-    li[0] = sChildA_initialize((struct sChilA*)calloc(1, sizoef(struct sChildA)));
-    li[1] = sChildB_initialize((struct sChilA*)calloc(1, sizoef(struct sChildB)));
+    li[0] = (struct sChildBase*)sChildA_initialize((struct sChildA*)calloc(1, sizeof(struct sChildA)));
+    li[1] = (struct sChildBase*)sChildB_initialize((struct sChildB*)calloc(1, sizeof(struct sChildB)));
 
     int i;
     for(i=0; i<2; i++) {
@@ -1425,7 +1429,46 @@ int main(int argc, char** argv)
     return 0;
 }
 ```
+
 となると思いますが、このkChildKindAとkChildKindBのフラグとswitchの分岐がインターフェースで必要ないためです。
+
+struct sChildBaseになぜsChildAとsChildBが代入できるかですが、C言語の構造体のフィールドが同じ場合同じメモリ配置なるため代入できます。
+つまり構造体のフィールドにアクセスするというのは実は構造体のあるメモリの先頭からどれだけフィールドまでのメモリのサイズ(offsetという)があるかでもあります。
+
+例えば
+```C
+struct sDataA
+{
+    int a;
+    int b;
+};
+
+struct sDataB
+{
+    int a;
+    int b;
+    float c;
+};
+
+int main(int argc, char* argv) 
+{
+    struct sDataB data_b;
+    struct sDataA* data_a = (struct sDataA*)&data_b;
+
+    return 0;
+}
+```
+というのは先頭の`int a`と`int b`は同じなため、data_aではaとbにアクセスできます。struct sDataB data_bというのは`int`２つと`float`分のメモリがスタック領域から割り当てられます。どれだけ割り当てられるかはsizeof(struct sDataB)でわかります。手元では24でした。この場合intとfloatは8バイトなので合計24ですね。struct sDataBは24バイトをスタック領域からdata_bに割り当てろという命令みたいなもんです。`data_a->b`というのはこの先頭メモリからsizeof(int)だけポインタを加算して、そのアドレスからintのサイズデータを読み込めと命令みたいなもんです。なので、data_bはdata_aでもアクセスできます。
+
+ついでに話しておくと最初の頃ポインタはアドレスであると言いました。このとき、加算はどうなるか？ですが実は型の大きさだけ数値が足されます。
+
+```C
+   int* a = calloc(1, sizeof(int)*2);
+   a++;
+```
+というのはaに入るのは64bitの数値が入りますが、a++するとその数値にintのサイズ分だけ加算されます。つまり4だけプラスされます。アドレスも単なる数値に過ぎません。
+あとポインタに型名が必要な理由がわかったと思います。`int** a`としていると`int*`だけプラスされます。`int*`は単なるアドレスの大きさなため、8だけプラスされます。64bitのCPUの場合。`int*****`も8だけプラスされます。なんとなくメモリのイメージができたでしょうか。C言語をマスターするためにはメモリを自由自在に扱うことでもあります。
+ただ、不正なメモリアクセスが怖いので、そのときはvalgrindを使って不正のメモリアクセスがないか確認してください。マイコンの場合はデバッグプルーブを使ってステップ実行しつつ、変数を確認していくしかないかもしれません。
 
 # Emmbeded expression string
 
@@ -1514,6 +1557,7 @@ template<R> R fun(R x, R y)
 int main(int argc, char** argv)
 {
     fun(1,2).printf("%d\n");
+    fun(s"A", s"B").printf("%s\n");
 
     return 0;
 }
@@ -1628,7 +1672,7 @@ int main(int argc, char** argv)
 }
 ```
 
-moduleはテキスト貼り付けるものです。
+moduleはテキストを貼り付けるものです。
 
 ```
 module MEval<T>
@@ -1859,6 +1903,8 @@ int main(int argc, char** argv)
 }
 ```
 
+comelangnのパターンマッチングはifが式が`!=0`の場合、elifが`==0`の場合、全てをチェックするにはcase, `<0`の場合がlessです。
+
 ```C
 #include <comelang.h>
 
@@ -1973,7 +2019,9 @@ int main(int argc, char** argv)
 }
 ```
 
-Example for fopen
+wildcardは左辺値の全てにマッチします。
+
+パターンマッチングはシステムコールや標準Cライブラリの戻りをチェックする場合に便利です。
 
 ```C
 fopen("AAA", "r").if { 
@@ -1984,6 +2032,9 @@ else {
      die("fopen"); 
 }
 ```
+
+fopenは成功すれば`!=0`を返すので、その場合はif文のブロックが実行されます。
+
 
 ```C
 fopen("AAA", "r").case {
