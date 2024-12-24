@@ -201,23 +201,24 @@ comelangにはパッケージマネージャーがあるためヘッダーファ
 ```
 > comelang new X
 > cd X
-> vim a.c
+> vim 01b.c
+int fun(int x, int y)
+{
+    return x + y;
+}
+> vim 02a.c
 int main(int argc, char** argv)
 {
     int y = fun(1, 2);
     return 0;
 }
-> vim b.c
-int fun(int x, int y)
-{
-    return x + y;
-}
 > comelang compile
 ```
 
-comelang new XでXというプロジェクトを作っています。その中でa.cというソースファイルとb.cというソースファイルを作っています。
-a.cはb.cで定義されたfunという関数を使っています。本来であれば、b.cのヘッダーファイルを作成しないといけませんが、comelangは自動的にヘッダーファイルを作ってくれます。
-comelang compileすると.cという拡張子があるファイルからヘッダーファイルcommon.hを自動的に作成して、a.cとb.cで自動的に\#includeします。
+comelang new XでXというプロジェクトを作っています。その中で02a.cというソースファイルと01b.cというソースファイルを作っています。
+02a.cは01b.cで定義されたfunという関数を使っています。本来であれば、01b.cのヘッダーファイルを作成しないといけませんが、comelangは自動的にヘッダーファイルを作ってくれます。
+最初の数字は自動的に生成するヘッダーファイルの処理順です。comelangのプロジェクトマネージャーで生成したいヘッダーの順番を書いてください。例えば、この場合funは02a.cで参照されているため、01b.cとしています。構造体や列挙型などの順番も考えないといけません。一応ヘッダーはMakefileでcomelang header common.h *.cとされているので、ここで順番を指定すれば、数字は必要ありません。順番を制御したい場合はこれを修正してください。
+comelang compileすると.cという拡張子があるファイルからヘッダーファイルcommon.hを自動的に作成して、02a.cと01b.cで自動的に\#includeします。
 comelang compileするとXという実行形式がつくられるでしょう。
 comelang runとするとコンパイルだけでなく実行も行います。
 comelang debugとするとデバッグモードをONにして実行を行います。デバッグモードはコンパイルオプションとしてC言語のデバッグオプション-gとcomelangのデバッグオプション-cgをつけてコンパイルします。
