@@ -2108,6 +2108,16 @@ int main(int argc, char** argv)
 まあ、goみたいな並列処理があります。まだ自分では使ってないためバグがあるかもしれません。単にthreadとpipeを使ったものです。
 この例では分からないかもしれません。またwebサーバーで使ってみてバグがないことを確認すれば、解説したいと思います。
 
+# options
+
+-gc enable boehmgc
+-str enable comelang-str.h string library
+-net enable comelang-net.h network library
+-gcc use gcc instead of clang
+-cg enable comelang debug code
+-pico compile for raspberry pico code
+-m5stack compile for m5stack code
+
 # あとがき
 
 とりあえず、完成しました。今回は満足です。versionも10.0.0としておきたいと思います。
