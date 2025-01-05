@@ -2122,6 +2122,17 @@ int main(int argc, char** argv)
 Well, there is parallel processing like go. There may be bugs as I haven't used it myself yet. It simply uses threads and pipes.
 It may not be obvious in this example. I will also explain it after I try using it on a web server and confirm that there are no bugs.
 
+
+# options
+
+-gc enable boehmgc
+-str enable comelang-str.h string library
+-net enable comelang-net.h network library
+-gcc use gcc instead of clang
+-cg enable comelang debug code
+-pico compile for raspberry pico code
+-m5stack compile for m5stack code
+
 # Afterword
 
 For now, it's completed. I'm satisfied this time. I would like to set the version to 10.0.0.
