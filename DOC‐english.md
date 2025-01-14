@@ -232,7 +232,7 @@ int a = 3;
 ```
 
 Then a will contain 3. Variables are always stored in memory, and in the case of C language, it is necessary to be aware of memory when programming.
-Memory is a device in a computer that has a state of 0 and 1. For one address, a 32-bit CPU has 32\*8 binary digits, and a 64-bit CPU has 64\*8 digits of 0 and 1. Can store numbers.
+Memory is a device in a computer that has a state of 0 and 1. For one address, a 32-bit CPU has 32 binary digits, and a 64-bit CPU has 64 digits of 0 and 1. Can store numbers.
 An address is a number, and is also just a number. The size of the address varies depending on the CPU, and if it is a 32-bit CPU, it will be a 32-bit number, and if it is a 64-bit CPU, it will be a 64-bit number.
 A pointer is an address, and it is easy to understand if you think of it as simply an integer value containing this address.
 In this case, a contains 3, so the binary number 11 is stored in memory at a certain address.
