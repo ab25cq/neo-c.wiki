@@ -2125,6 +2125,7 @@ It may not be obvious in this example. I will also explain it after I try using 
 
 # options
 
+```
 -gc enable boehmgc
 -str enable comelang-str.h string library
 -net enable comelang-net.h network library
@@ -2132,6 +2133,34 @@ It may not be obvious in this example. I will also explain it after I try using 
 -cg enable comelang debug code
 -pico compile for raspberry pico code
 -m5stack compile for m5stack code
+```
+
+# No generating code collection
+
+```C
+#include <comelang.h>
+
+struct sData
+{
+    int a;
+    int b;
+};
+
+int main(int argc, char** argv)
+{
+    list<object as sData>*% li = new list<object as sData>();
+    
+    li.add(new sData { a:111, b:222 } implements object);
+    
+    var data = li[0];
+    
+    printf("%d %d\n", data.a, data.b);
+    
+    puts(data.to_string());
+    
+    return 0;
+}
+```
 
 # Afterword
 
