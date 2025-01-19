@@ -2110,6 +2110,7 @@ int main(int argc, char** argv)
 
 # options
 
+```
 -gc enable boehmgc
 -str enable comelang-str.h string library
 -net enable comelang-net.h network library
@@ -2117,6 +2118,7 @@ int main(int argc, char** argv)
 -cg enable comelang debug code
 -pico compile for raspberry pico code
 -m5stack compile for m5stack code
+```
 
 # No generating code collection
 
