@@ -2162,6 +2162,31 @@ int main(int argc, char** argv)
 }
 ```
 
+```C
+#include <comelang.h>
+
+struct sData
+{
+    int a;
+    int b;
+};
+
+int main(int argc, char** argv)
+{
+    list<sData~>*% li = new list<sData~>();
+    
+    li.add(new sData { a:111, b:222 }~);
+    
+    var data = li[0];
+    
+    printf("%d %d\n", data.a, data.b);
+    
+    puts(li.to_string());
+    
+    return 0;
+}
+```
+
 # Afterword
 
 For now, it's completed. I'm satisfied this time. I would like to set the version to 10.0.0.
