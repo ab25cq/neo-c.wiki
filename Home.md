@@ -802,18 +802,6 @@ bufferは`new buffer()`で初期化します。`append(void* mem, size_t size)`�
 はto_string()に変換しています。ABCDEFが出力されるでしょう。このbufferの使い方は単なる長さが変えられる文字列です。
 
 ```
-    var p = buf.to_char_pointer();
-
-    while(*p) {
-        printf("%d\n", *p);
-        p++;
-    }
-```
-
-は、型安全なスマートポインタでchar型でメモリにアクセスしています。
-スマートポインタは範囲外に達するとSegmentation faultを起こさず、エラーメッセージを表示します。
-
-```
 #include <comelang.h>
 
 int main(int argc, char** argv)
@@ -1273,7 +1261,7 @@ iPhoneのアプリなどは仕様の変更があるため、覚えるよりそ�
 僕は他の人のソースを読むのが苦手ですが、Cは覚えてしまっているため、最近では読めるようになってきました。
 特に新しい分野やライブラリの学習が捗ります。プログラミング学習のためにもAIには課金しても悪くはないでしょう。
 
-# Protocol, interface
+# Interface
 
 ```C
 #include <comelang.h>
@@ -1524,7 +1512,7 @@ CCC
 
 int main(int argc, char** argv)
 {
-    3.times {
+    [1,2,3].times {
         printf("%d\n", it);
     }
 
@@ -1532,7 +1520,7 @@ int main(int argc, char** argv)
 }
 ```
 
-3回`printf("%d\n", it);`が実行されます。メソッドブロックは引数は宣言が必要ありません。it, it2, it3...に代入されます。timesの場合のitは実行した回数です。メソッドブロックの中ではcontinueやbreakなどが使えません。
+3回`printf("%d\n", it);`が実行されます。メソッドブロックは引数は宣言が必要ありません。it, it2, it3...に代入されます。eachの場合のitは要素です。メソッドブロックの中ではcontinueやbreakなどが使えません。
 
 ```
 #include <comelang.h>
@@ -2119,68 +2107,3 @@ int main(int argc, char** argv)
 -pico compile for raspberry pico code
 -m5stack compile for m5stack code
 ```
-
-# No generating code collection
-
-```C
-#include <comelang.h>
-
-struct sData
-{
-    int a;
-    int b;
-};
-
-int main(int argc, char** argv)
-{
-    list<object as sData>*% li = new list<object as sData>();
-    
-    li.add(new sData { a:111, b:222 } implements object);
-    
-    var data = li[0];
-    
-    printf("%d %d\n", data.a, data.b);
-    
-    puts(data.to_string());
-    
-    return 0;
-}
-```
-
-```C
-#include <comelang.h>
-
-struct sData
-{
-    int a;
-    int b;
-};
-
-int main(int argc, char** argv)
-{
-    list<object: sData~>*% li = new list<object: sData~>();
-    
-    li.add(new sData { a:111, b:222 });
-    
-    var data = li[0];
-    
-    printf("%d %d\n", data.a, data.b);
-    
-    return 0;
-}
-```
-
-# あとがき
-
-とりあえず、完成しました。今回は満足です。versionも10.0.0としておきたいと思います。
-何年ぐらいやったんでしょうね。3年くらいですかね。まあ、楽しかったです。
-今回は悔いはありません。やり切った感じがあります。
-プログラミングは家事みたいなもので、永遠に終わりがありません。あなたが完成したと思った時が終わりです。
-あとはwebサーバーとデータベースサーバーの続きをしたり、vinというviクローンの改良などをしたいかなと思います。
-チャネルを使って遊んでみたいと思います。あとマイコンですかね。m5stackもraspi picoも持っていますけど。
-OS作りとかの夢はありましたんで、トライしますかねぇ、、、5年は飛んでいきそうorz
-まあ、今回の自信作です。clover2は拡張ライブラリを作ってもらえないと意味なかったですが、comelangはC言語のライブラリが使えるため、その心配もないです。
-それが大きいですね。結局メーカーが指定する言語じゃないと、そのメーカーのライブラリが使えないっていうのが辛いですね。フリーソフトの場合。
-最近はAIがあるので、新しい分野に挑戦するのが楽になりましたね。OS作りでも挑戦しますか。まだまだプログラミングが楽しめそうです。
-皆さんもプログラミングを社会生活を犠牲にしない程度で楽しんでください。くれぐれもプログラミング一筋とかやめてください。プログラミングには終わりがないので。
-僕も終わらない物語を続けます。では。enjoy programing
