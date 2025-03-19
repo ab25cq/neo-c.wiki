@@ -371,7 +371,7 @@ int*% b = a;
 *b = 222;
 ```
 
-If you refer to the heap memory by adding % twice, the number of times the heap memory was referenced will be recorded as 2, and when a and b are no longer visible in the program, the reference count will be -2 and new will be automatically created. int heap memory is freed. This works as expected even when stored in a structure or function argument. In the case of arrays, automatic freeing of heap memory cannot be handled, but heap memory should be stored in a collection library such as vector, list, or map. You can easily use heap memory like Java or Python.
+If you refer to the heap memory by adding % twice, the number of times the heap memory was referenced will be recorded as 2, and when a and b are no longer visible in the program, the reference count will be -2 and new will be automatically created. int heap memory is freed. This works as expected even when stored in a structure or function argument. In the case of arrays, automatic freeing of heap memory cannot be handled, but heap memory should be stored in a collection library such as list, or map. You can easily use heap memory like Java or Python.
 
 Global variables are also automatically freed. However, you cannot allocate heap memory outside the function.
 
@@ -461,7 +461,7 @@ using C
 ```
 
 In most cases, there is no problem in including it as is, but in rare cases, it may be used as (1,2,3) etc. in an inline function in a C language header file.
-The contents of comelang.h include list, map, tuple, vector and basic string library. comelang.h only depends on the standard C library, so if you use the functions of comelang.h only, it will work in any environment as long as you have the standard C library. In fact, I have successfully used comelang and comelang.h on Raspberry pi pico, which is a non-UNIX microcontroller.
+The contents of comelang.h include list, map, tuple and basic string library. comelang.h only depends on the standard C library, so if you use the functions of comelang.h only, it will work in any environment as long as you have the standard C library. In fact, I have successfully used comelang and comelang.h on Raspberry pi pico, which is a non-UNIX microcontroller.
 
 ```
 char* gGender[2] = { "Male", "Female" };
@@ -2134,68 +2134,3 @@ It may not be obvious in this example. I will also explain it after I try using 
 -pico compile for raspberry pico code
 -m5stack compile for m5stack code
 ```
-
-# No generating code collection
-
-```C
-#include <comelang.h>
-
-struct sData
-{
-    int a;
-    int b;
-};
-
-int main(int argc, char** argv)
-{
-    list<object as sData>*% li = new list<object as sData>();
-    
-    li.add(new sData { a:111, b:222 } implements object);
-    
-    var data = li[0];
-    
-    printf("%d %d\n", data.a, data.b);
-    
-    puts(data.to_string());
-    
-    return 0;
-}
-```
-
-```C
-#include <comelang.h>
-
-struct sData
-{
-    int a;
-    int b;
-};
-
-int main(int argc, char** argv)
-{
-    list<object: sData>*% li = new list<object: sData>();
-    
-    li.add(new sData { a:111, b:222 });
-    
-    var data = li[0];
-    
-    printf("%d %d\n", data.a, data.b);
-    
-    return 0;
-}
-```
-
-# Afterword
-
-For now, it's completed. I'm satisfied this time. I would like to set the version to 10.0.0.
-How many years have you been doing it? It's been about 3 years. Well, it was fun.
-I have no regrets this time. I feel like I've accomplished something.
-Programming is like a chore, it never ends. Just when you think you're done, it's over.
-I also want to continue working on the web server and database server, and improve the vi clone called vin.
-I would like to play with the channel. Also, is it a microcomputer? I have m5stack and raspi pico.
-I had a dream of creating an OS, so I guess I'll give it a try...I think it'll take 5 years or so.
-Well, this is my confidence work. clover2 was useless unless an extension library was created, but comelang can use a C language library, so there is no need to worry about that.
-That's a big thing. In the end, it's a pain that if you don't use the language specified by the manufacturer, you won't be able to use the manufacturer's library. For free software.
-Nowadays, with AI, it has become easier to take on challenges in new fields. Would you like to try your hand at creating an OS? I think I can still enjoy programming.
-Please enjoy programming without sacrificing your social life. Please stop focusing on programming. Because programming never ends.
-I will continue my never-ending story. Well then. Enjoy programming!
