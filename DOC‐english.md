@@ -2126,7 +2126,6 @@ It may not be obvious in this example. I will also explain it after I try using 
 # options
 
 ```
--gc enable boehmgc
 -str enable comelang-str.h string library
 -net enable comelang-net.h network library
 -gcc use gcc instead of clang
